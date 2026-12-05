@@ -14,6 +14,10 @@ use leealex\telegram\types\Update;
 class Bot extends Api
 {
     /**
+     * Telegram picks a random update_id after a week without updates
+     */
+    const UPDATE_ID_TTL = 604800;
+    /**
      * @var Update
      */
     public $update;
@@ -155,14 +159,15 @@ class Bot extends Api
             if ($this->update = new Update($data)) {
                 $updateId = $this->update->update_id;
                 if (!$result = $this->db->findById(1)) {
-                    $this->db->insert(['update_id' => 0]);
-                    $result['update_id'] = 0;
+                    $this->db->insert(['update_id' => 0, 'time' => 0]);
+                    $result = ['update_id' => 0, 'time' => 0];
                 }
+                $isRecent = time() - ($result['time'] ?? 0) < self::UPDATE_ID_TTL;
                 // Run command if the update is new
-                if ($onlyNew && $result['update_id'] >= $updateId) {
+                if ($onlyNew && $isRecent && $result['update_id'] >= $updateId) {
                     return true;
                 }
-                $this->db->updateById(1, ['update_id' => $updateId]);
+                $this->db->updateById(1, ['update_id' => $updateId, 'time' => time()]);
                 if ($debug && $this->admins) {
                     foreach ($this->admins as $id) {
                         $this->chatId = $id;
