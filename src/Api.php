@@ -19,6 +19,10 @@ class Api
      */
     const API_URL = 'https://api.telegram.org/bot';
     /**
+     * @var string
+     */
+    public static $apiUrl = self::API_URL;
+    /**
      * @var integer
      */
     public $chatId;
@@ -754,7 +758,7 @@ class Api
             $query['message_thread_id'] = $this->threadId;
         }
 
-        return $this->client->get(self::API_URL . $this->token . '/' . $uri, ['query' => $query]);
+        return $this->client->get(static::$apiUrl . $this->token . '/' . $uri, ['query' => $query]);
     }
 
     /**
@@ -773,6 +777,6 @@ class Api
             $query['message_thread_id'] = $this->threadId;
         }
 
-        return $this->client->post(self::API_URL . $this->token . '/' . $uri, ['json' => $params]);
+        return $this->client->post(static::$apiUrl . $this->token . '/' . $uri, ['json' => $params]);
     }
 }
