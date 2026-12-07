@@ -580,6 +580,25 @@ class Api
      * @param $chatId
      * @return array
      */
+    public function leaveChat($chatId): array
+    {
+        try {
+            $response = $this->get('leaveChat', ['chat_id' => $chatId]);
+            $data = $response->getBody()->getContents();
+
+            return json_decode($data, true);
+        } catch (Throwable $e) {
+            return [
+                'ok'          => false,
+                'description' => $e->getMessage()
+            ];
+        }
+    }
+
+    /**
+     * @param $chatId
+     * @return array
+     */
     public function getChat($chatId): array
     {
         try {
